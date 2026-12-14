@@ -1,0 +1,80 @@
+classDiagram
+direction TB
+class Board {
+  -char mCells[9]
+  +reset() void
+  +get(int) char
+  +isFree(int) bool
+  +place(int, char) bool
+  +hasWon(char) bool
+  +isFull() bool
+}
+class Game {
+  -Board mBoard
+  -Player* mPlayers[2]
+  +Game(Player*, Player*)
+  +play() Result
+}
+class Player {
+  <<abstract>>
+  -string mName
+  -char mSymbol
+  #Player(string, char)
+  +chooseMove(Board)* int
+  +getName() string
+  +getSymbol() char
+}
+class HumanPlayer {
+  +chooseMove(Board) int
+}
+class ComputerPlayer {
+  -Strategy* mStrategy
+  +chooseMove(Board) int
+}
+class Strategy {
+  <<interface>>
+  +chooseMove(Board, char)* int
+}
+class RandomStrategy {
+  -nextRandom(unsigned) unsigned$
+  +chooseMove(Board, char) int
+}
+class MediumStrategy {
+  -findWinningCell(Board, char) int
+  +chooseMove(Board, char) int
+}
+class MinimaxStrategy {
+  -minimax(Board, char, char, int) int
+  +chooseMove(Board, char) int
+}
+class ClickPlayer {
+  -int mClicked
+  +click(int) void
+  +chooseMove(Board) int
+}
+class Match {
+  -Board mBoard
+  -Player* mPlayers[2]
+  +start(Player*, Player*) void
+  +step() bool
+  +current() Player*
+  +state() State
+}
+class TicTacToeWindow {
+  -Match mMatch
+  +run(HINSTANCE, int) int
+}
+Player <|-- ClickPlayer
+Match *-- Board
+Match o-- "2" Player
+TicTacToeWindow *-- Match
+TicTacToeWindow *-- ClickPlayer
+TicTacToeWindow *-- ComputerPlayer
+Player <|-- HumanPlayer
+Player <|-- ComputerPlayer
+Strategy <|-- RandomStrategy
+RandomStrategy <|-- MediumStrategy
+Strategy <|-- MinimaxStrategy
+Game *-- Board
+Game o-- "2" Player
+ComputerPlayer o-- Strategy
